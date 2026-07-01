@@ -1,0 +1,14 @@
+services:
+  wanjie-jury:
+    build: .
+    image: wanjie-jury:local
+    container_name: wanjie-jury
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8099:8099"
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模型陪审团 · Model Jury —— 万界方舟</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1c2330; --line:#2a3240;
+    --ink:#e6edf3; --sub:#9aa7b4; --gold:#e5b567; --gold2:#c99a3f;
+    --blue:#4c86ff; --green:#3fb950; --red:#f0596b; --purple:#a877ff; --orange:#e8873a;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1a2233 0%,var(--bg) 60%);
+       color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;
+       line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 80px}
+  header{text-align:center;margin-bottom:22px}
+  .logo{font-size:13px;letter-spacing:3px;color:var(--gold);font-weight:600}
+  h1{font-size:30px;margin:6px 0 4px;font-weight:800;
+     background:linear-gradient(90deg,#f3d29a,#e5b567 55%,#c99a3f);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{color:var(--sub);font-size:14px}
+  .tag b{color:var(--ink)}
+
+  .askbar{display:flex;gap:10px;margin:20px 0 8px;background:var(--panel);border:1px solid var(--line);
+          border-radius:var(--radius);padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .askbar input{flex:1;background:transparent;border:none;outline:none;color:var(--ink);font-size:16px;padding:8px 10px}
+  .askbar button{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#20160a;border:none;
+                 font-weight:800;font-size:15px;border-radius:10px;padding:0 22px;cursor:pointer;white-space:nowrap;transition:.15s}
+  .askbar button:hover{filter:brightness(1.06)}
+  .askbar button:disabled{opacity:.5;cursor:not-allowed}
+  .keybar{display:flex;gap:10px;align-items:center;margin:10px 0 6px;background:var(--panel);border:1px solid var(--line);
+          border-radius:12px;padding:8px 10px}
+  .keybar .klabel{font-size:13px;color:var(--gold);font-weight:700;white-space:nowrap}
+  .keybar input{flex:1;background:transparent;border:none;outline:none;color:var(--ink);font-size:13.5px;padding:6px 4px}
+  .keybar button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+                 padding:6px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
+  .keybar button:hover{border-color:var(--gold)}
+  .keybar button.saved{background:var(--green);color:#08140a;border-color:var(--green)}
+  .keynote{font-size:12.5px;color:var(--sub);line-height:1.7;margin:0 2px 10px}
+  .keynote b{color:var(--ink)}
+  .keynote .prodnote{display:block;margin-top:4px;color:#c9b083}
+  .samples{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .chip{font-size:12.5px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--gold);color:var(--ink)}
+
+  .jury-strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}
+  .badge{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sub);
+         background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+
+  .phase{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+  .phase .n{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#20160a;font-weight:800;
+            display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto}
+  .phase h2{margin:0;font-size:17px}
+  .phase .line{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+        padding:14px 16px;margin:10px 0;animation:rise .35s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card .head{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px}
+  .card .head .vendor{font-size:11.5px;color:var(--sub);font-weight:500;background:var(--panel2);padding:2px 8px;border-radius:6px}
+  .card .body{white-space:pre-wrap;color:#d7e0ea;font-size:14.5px}
+  .card.pending .body::after{content:"思考中";color:var(--sub);font-size:13px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;
+        display:inline-block;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .err{color:var(--red);font-size:13px}
+
+  .verdicts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .vv{font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+  .vv b{color:var(--gold)}
+
+  table.rank{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
+  table.rank td,table.rank th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+  table.rank th{color:var(--sub);font-weight:600;font-size:12.5px}
+  .scorebar{height:8px;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+  .medal{font-size:16px}
+
+  .verdict-card{background:linear-gradient(180deg,#20283a,#171d29);border:1px solid var(--gold2);
+                border-radius:var(--radius);padding:18px 20px;margin-top:12px;box-shadow:0 12px 40px rgba(197,154,63,.12)}
+  .verdict-card .body{white-space:pre-wrap;font-size:15px;color:#f0ead9}
+  .gavel{font-size:20px;margin-right:6px}
+
+  footer{margin-top:40px;text-align:center;color:var(--sub);font-size:12.5px;line-height:1.9}
+  footer code{background:var(--panel);padding:2px 7px;border-radius:6px;color:var(--gold)}
+  a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">⚖ 万界方舟 · MaaS 实用技巧</div>
+    <h1>模型陪审团 · Model Jury</h1>
+    <div class="tag">同一个问题，让 <b>5 位不同厂商的大模型</b>并行作答 → 匿名交叉质证打分 → 首席法官终审。<br>用模型多样性对冲单模型幻觉，把「该信哪个」交给一场可视化 AI 庭审。</div>
+  </header>
+
+  <div class="askbar">
+    <input id="q" placeholder="输入一个问题，让陪审团来审判…（如：一个歧义/易错/需要判断的问题）" autocomplete="off">
+    <button id="go">开庭 ⚖</button>
+  </div>
+  <div class="keybar">
+    <span class="klabel">🔑 你的 API Key</span>
+    <input id="apikey" type="password" placeholder="填入你自己的万界方舟 API Key（强烈建议）——留空则用公开演示额度（每小时限量）" autocomplete="off">
+    <button id="savekey" title="保存在本浏览器">保存</button>
+  </div>
+  <div class="keynote">
+    🔒 Key 只在<b>你的浏览器本地</b>保存（localStorage），仅经本站后端转发给万界方舟调用，<b>不落库、不外泄</b>。
+    公开演示额度有限，<b>填自己的 Key 不受限</b>。
+    <span class="prodnote">⚠ 说明：本页为活动演示；真正用于生产开发时，应增加<b>用户登录鉴权 + 每用户配额</b>，避免公网 Key 被滥用——本作品已预留自带 Key 通道作为最小安全实践。</span>
+  </div>
+  <div class="samples" id="samples"></div>
+  <div class="jury-strip" id="strip"></div>
+
+  <div id="stage"></div>
+
+  <footer>
+    本页每一次「开庭」都通过 <code>万界方舟 API</code>（<code>/v1/chat/completions</code>，OpenAI 兼容）真实调用 5+ 个模型。<br>
+    一个 API Key 通吃 DeepSeek / 通义 / 智谱 / Kimi / MiniMax —— 这正是聚合平台才玩得转的技巧。
+  </footer>
+</div>
+
+<script>
+// 自适应部署子路径：/ 或 /wanjie/ 都能跑
+const API_BASE = location.pathname.replace(/\/[^/]*$/, "") || "";
+const SAMPLES = [
+  "1公斤棉花和1公斤铁，哪个更重？",
+  "“他用望远镜看到了那个女孩” 这句话有几种理解？",
+  "9.11 和 9.9 哪个更大？",
+  "一个班有30人，至少几人生日在同一个月？为什么？",
+  "把大象装进冰箱分几步？这是脑筋急转弯还是工程问题？",
+];
+const stage = document.getElementById('stage');
+const qEl = document.getElementById('q');
+const goEl = document.getElementById('go');
+
+document.getElementById('samples').innerHTML =
+  SAMPLES.map(s=>`<span class="chip">${s}</span>`).join('');
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{qEl.value=c.textContent;});
+
+// —— 自带 API Key（仅存本地 localStorage）——
+const keyEl=document.getElementById('apikey');
+const saveKeyBtn=document.getElementById('savekey');
+keyEl.value=localStorage.getItem('wanjie_key')||'';
+function saveKey(){
+  localStorage.setItem('wanjie_key', keyEl.value.trim());
+  saveKeyBtn.textContent='已保存';saveKeyBtn.classList.add('saved');
+  setTimeout(()=>{saveKeyBtn.textContent='保存';saveKeyBtn.classList.remove('saved');},1500);
+}
+saveKeyBtn.onclick=saveKey;
+keyEl.addEventListener('change',()=>localStorage.setItem('wanjie_key',keyEl.value.trim()));
+
+const VCOLOR = {"🔵":"#4c86ff","🟣":"#a877ff","🟢":"#3fb950","🟠":"#e8873a","🔴":"#f0596b"};
+let es=null, cards={};
+
+function el(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstChild;}
+function phase(n,title){stage.appendChild(el(`<div class="phase"><div class="n">${n}</div><h2>${title}</h2><div class="line"></div></div>`));}
+
+function start(){
+  const q=qEl.value.trim(); if(!q) {qEl.focus();return;}
+  if(es) es.close(); stage.innerHTML=''; cards={};
+  goEl.disabled=true; goEl.textContent='庭审中…';
+  const uk=(keyEl.value||'').trim();
+  let url=`${API_BASE}/api/jury?q=`+encodeURIComponent(q);
+  if(uk) url+='&key='+encodeURIComponent(uk);
+  es=new EventSource(url);
+
+  es.addEventListener('start',e=>{
+    const d=JSON.parse(e.data);
+    document.getElementById('strip').innerHTML = d.jurors.map(j=>
+      `<span class="badge"><span class="dot" style="background:${VCOLOR[j.emoji]||'#888'}"></span>${j.name}</span>`).join('');
+  });
+  es.addEventListener('phase',e=>{const d=JSON.parse(e.data);phase(d.round,d.title);
+    if(d.round===1){ // 预铺陪审员卡片
+      const strip=document.getElementById('strip');
+    }});
+
+  es.addEventListener('statement',e=>{
+    const d=JSON.parse(e.data);
+    const c=el(`<div class="card"><div class="head"><span>${d.emoji}</span>${d.name}
+        <span class="vendor">陈述</span></div>
+        <div class="body">${d.ok? escapeHtml(d.content) : `<span class="err">✕ ${escapeHtml(d.error||'调用失败')}</span>`}</div></div>`);
+    stage.appendChild(c);
+  });
+
+  es.addEventListener('review',e=>{
+    const d=JSON.parse(e.data);
+    const vs=(d.verdicts||[]).map(v=>`<span class="vv">${v.target_anon} <b>${v.score}</b>/10 · ${escapeHtml(v.comment||'')}</span>`).join('');
+    const c=el(`<div class="card"><div class="head"><span>${d.emoji}</span>${d.name}
+        <span class="vendor">质证</span></div>
+        <div class="verdicts">${d.ok? (vs||'<span class="err">未产出有效评分</span>') : `<span class="err">✕ ${escapeHtml(d.error||'')}</span>`}</div></div>`);
+    stage.appendChild(c);
+  });
+
+  es.addEventListener('ranking',e=>{
+    const d=JSON.parse(e.data);
+    const medals=['🥇','🥈','🥉'];
+    const rows=d.ranking.map((r,i)=>{
+      const pct=r.avg? (r.avg/10*100):0;
+      return `<tr><td>${r.avg!==null?(medals[i]||''):''} ${r.emoji} ${r.name}</td>
+        <td style="width:46%"><div class="scorebar" style="width:${pct}%"></div></td>
+        <td style="text-align:right"><b>${r.avg!==null?r.avg:'—'}</b> <span style="color:var(--sub);font-size:12px">/10</span></td></tr>`;
+    }).join('');
+    stage.appendChild(el(`<div class="card"><div class="head">📊 同僚互评榜（匿名打分均值）</div>
+      <table class="rank"><tr><th>陪审员</th><th>可信度</th><th style="text-align:right">均分</th></tr>${rows}</table></div>`));
+  });
+
+  es.addEventListener('verdict',e=>{
+    const d=JSON.parse(e.data);
+    stage.appendChild(el(`<div class="verdict-card"><div class="head"><span class="gavel">⚖</span><b>首席法官终审</b>
+      <span class="vendor">${d.chief}</span></div>
+      <div class="body">${d.ok? escapeHtml(d.content):`<span class="err">${escapeHtml(d.error||'')}</span>`}</div></div>`));
+  });
+
+  es.addEventListener('done',()=>{finish();});
+  es.addEventListener('fatal',e=>{const d=JSON.parse(e.data);
+    stage.appendChild(el(`<div class="card err">✕ ${escapeHtml(d.msg)}</div>`));finish();});
+  es.onerror=()=>{finish();};
+}
+function finish(){if(es)es.close();goEl.disabled=false;goEl.textContent='开庭 ⚖';}
+function escapeHtml(s){return (s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));}
+
+goEl.onclick=start;
+qEl.addEventListener('keydown',e=>{if(e.key==='Enter')start();});
+
+// 支持 ?q=... 自动开庭（用于演示/截图）
+const _pq=new URLSearchParams(location.search).get('q');
+if(_pq){ qEl.value=_pq; start(); }
+</script>
+</body>
+</html>
