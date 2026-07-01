@@ -115,7 +115,7 @@
   <a href="#opensource">开源仓库</a>
   <a href="#coverage">活动要求响应</a>
   <a href="#value">价值·场景</a>
-  <a href="#howto">怎么抄</a>
+  <a href="#howto">快速上手</a>
   <a href="#security">安全</a>
 </div></nav>
 
@@ -150,7 +150,7 @@
       <li><a href="#opensource">开源仓库 · 开放共享</a><span class="d">MIT 协议，克隆即用</span></li>
       <li><a href="#coverage">本次活动要求逐一响应</a><span class="d">证明覆盖到所有评审点</span></li>
       <li><a href="#value">能做什么 · 好处 · 应用场景</a><span class="d">未来可以怎么用</span></li>
-      <li><a href="#howto">怎么抄（3 步复现）</a><span class="d">新手也能上手</span></li>
+      <li><a href="#howto">快速上手（3 步复现）</a><span class="d">新手也能上手</span></li>
       <li><a href="#security">安全与生产化</a><span class="d">自带 Key + 鉴权建议</span></li>
     </ol>
   </div>
@@ -265,7 +265,7 @@ docker compose up -d --build                    # 打开 http://localhost:8099</
   </section>
 
   <section id="howto">
-    <h2><span class="no">08</span><span class="em">🛠</span>怎么抄（3 步复现）</h2>
+    <h2><span class="no">08</span><span class="em">🛠</span>快速上手（3 步复现）</h2>
     <ol class="steps">
       <li>在万界方舟拿一个 API Key，<code>base_url</code> 填 <code>https://maas-openapi.wanjiedata.com/api</code>（OpenAI 兼容，任何 OpenAI SDK 直连）。</li>
       <li>选一组不同厂商的模型当陪审员（越多样越好：deepseek / qwen / glm / kimi / minimax）。</li>
@@ -274,7 +274,7 @@ docker compose up -d --build                    # 打开 http://localhost:8099</
   </section>
 
   <section id="security">
-    <h2><span class="no">09</span><span class="em">🔒</span>安全与生产化（有考虑，不裸奔）</h2>
+    <h2><span class="no">09</span><span class="em">🔒</span>安全与生产化（内置安全设计）</h2>
     <p>这是个<b>公网可访问</b>的作品，所以安全上做了两层设计：</p>
     <ul>
       <li><b>自带 Key 通道</b>：用户可在工具页填入自己的万界方舟 Key，仅存<b>浏览器本地</b>、经后端转发调用、<b>不落库不外泄</b>——保护部署方额度，也把成本归属讲清楚。</li>
